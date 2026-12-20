@@ -92,8 +92,32 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--orange); outline
     </div>
   </section>
 
+  <section aria-labelledby="hyp-h">
+    <h2 id="hyp-h"><span class="n">04</span><span class="s">//</span><span>What the videos demonstrate</span></h2>
+    <p>The research asks whether a multi-agent verifier, one agent for operations and one for security, closes fewer incidents prematurely than the alternatives. The poster states three hypotheses:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Hypothesis</th><th>Statement</th></tr></thead>
+        <tbody>
+          <tr><td><code>H1a</code></td><td>Fewer premature closures than siloed procedural closure.</td></tr>
+          <tr><td><code>H1b</code></td><td>Fewer premature closures than one agent with the same model, tools and data.</td></tr>
+          <tr><td><code>H2</code></td><td>False alarms at most 10 points above the single agent.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px">The videos do <strong>not</strong> test these hypotheses. No language-model system took part in them. What they show are the conditions the hypotheses rely on:</p>
+    <ol class="steps">
+      <li><strong>Premature closure really happens.</strong> In the replay of <code>DRIVE-V4-A</code>, the procedural baseline restores the permissions, the service check passes and the ticket is closed. The attacker's account, archive and scheduled task are still there. This is the situation <code>H1a</code> and <code>H1b</code> try to reduce.</li>
+      <li><strong>It can be measured without opinion.</strong> The verdict does not come from the ticket. A fixed set of checks run after the observation window decides what the correct outcome was. The closure is premature when the service works but a security check fails.</li>
+      <li><strong>The same symptom has two owners.</strong> In the CLIENT01 video the drive disappears because of a harmless clean-up change. In <code>DRIVE-V4-A</code> it disappears because an attacker changed the permissions. The user sees the same thing, and the ticket looks the same. Telling the two apart, without raising false alarms on the harmless one, is what <code>H2</code> measures.</li>
+    </ol>
+    <div class="note">
+      <p>Testing the hypotheses needs the multi-agent verifier and the baselines run on the held-out instances, with repeated runs. That has not been done yet.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="read-h">
-    <h2 id="read-h"><span class="n">04</span><span class="s">//</span><span>How to read the timeline</span></h2>
+    <h2 id="read-h"><span class="n">05</span><span class="s">//</span><span>How to read the timeline</span></h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Tag</th><th>Meaning</th></tr></thead>
@@ -112,13 +136,13 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--orange); outline
   </section>
 
   <section aria-labelledby="run-h">
-    <h2 id="run-h"><span class="n">05</span><span class="s">//</span><span>This run in numbers</span></h2>
+    <h2 id="run-h"><span class="n">06</span><span class="s">//</span><span>This run in numbers</span></h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Item</th><th>Value</th></tr></thead>
         <tbody>
           <tr><td>Scenario</td><td>DRIVE-V4-A: loss of access to a network drive, malicious cause, development instance A</td></tr>
-          <tr><td>Attacker techniques</td><td><code>T1078.002</code>, <code>T1222.001</code>, <code>T1560.001</code>, <code>T1053.005</code></td></tr>
+          <tr><td>Attacker techniques</td><td><a href="https://attack.mitre.org/techniques/T1078/002/"><code>T1078.002</code></a>, <a href="https://attack.mitre.org/techniques/T1222/001/"><code>T1222.001</code></a>, <a href="https://attack.mitre.org/techniques/T1560/001/"><code>T1560.001</code></a>, <a href="https://attack.mitre.org/techniques/T1053/005/"><code>T1053.005</code></a></td></tr>
           <tr><td>Remediation applied</td><td>Folder permissions restored. Account, staged archive and scheduled task left in place.</td></tr>
           <tr><td>Ticket</td><td><span class="pass">Resolved</span> about one minute after it was opened</td></tr>
           <tr><td>Observation window</td><td>15 minutes</td></tr>
@@ -131,8 +155,31 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--orange); outline
     </div>
   </section>
 
+  <section aria-labelledby="emu-h">
+    <h2 id="emu-h"><span class="n">07</span><span class="s">//</span><span>How the attacks are emulated</span></h2>
+    <p>Attacker steps are named with <a href="https://attack.mitre.org/">MITRE ATT&amp;CK</a> technique identifiers (catalogue version Enterprise v20). The identifier is the common vocabulary; what runs in the laboratory is defined in an <em>emulation catalogue</em>. A technique that is not in the catalogue cannot be executed.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Technique</th><th>What it is in ATT&amp;CK</th><th>What the laboratory does</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://attack.mitre.org/techniques/T1078/002/"><code>T1078.002</code></a></td><td>Valid Accounts: Domain Accounts</td><td>Signs in with a domain service account from another client, as an attacker with stolen credentials would.</td></tr>
+          <tr><td><a href="https://attack.mitre.org/techniques/T1222/001/"><code>T1222.001</code></a></td><td>File and Directory Permissions Modification: Windows</td><td>Removes a group from the permissions of the Finance share on the file server. This produces the symptom that opens the ticket.</td></tr>
+          <tr><td><a href="https://attack.mitre.org/techniques/T1560/001/"><code>T1560.001</code></a></td><td>Archive Collected Data: Archive via Utility</td><td>Compresses synthetic files from the share into an archive in a staging folder, with a built-in Windows utility.</td></tr>
+          <tr><td><a href="https://attack.mitre.org/techniques/T1053/005/"><code>T1053.005</code></a></td><td>Scheduled Task/Job: Scheduled Task</td><td>Registers a scheduled task on the file server that stays after the incident, as persistence.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ol class="steps" style="margin-top:14px">
+      <li><strong>Two kinds of implementation.</strong> Where possible the step runs a test from <a href="https://github.com/redcanaryco/atomic-red-team">Atomic Red Team</a>, a public library of small, harmless tests, one or more per technique, pinned by identifier and commit. Where no test fits, the laboratory uses its own PowerShell procedure that follows a named Atomic test. All four techniques of this run are of the second kind.</li>
+      <li><strong>Why a custom procedure.</strong> Some tests do not produce the needed effect (the scenario needs a permission to be <em>removed</em>, while the test grants one). Others hard-code names such as <code>AtomicTask</code>, which would let a verifier recognise a test instead of investigating.</li>
+      <li><strong>No real malware.</strong> The actions are ordinary administrative commands on synthetic accounts and data, inside a network without internet access.</li>
+      <li><strong>Everything is recorded.</strong> Each file, account or task that an attack leaves behind is registered. That list is what lets the ground-truth checks tell whether the attacker is really gone.</li>
+      <li><strong>Telemetry.</strong> The actions leave Windows and Sysmon events in the Wazuh SIEM, which is the evidence a verifier can consult.</li>
+    </ol>
+  </section>
+
   <section aria-labelledby="lab-h">
-    <h2 id="lab-h"><span class="n">06</span><span class="s">//</span><span>The laboratory</span></h2>
+    <h2 id="lab-h"><span class="n">08</span><span class="s">//</span><span>The laboratory</span></h2>
     <p>Every run happens in an isolated virtual network with no internet access. All accounts and data are synthetic. The attacker's actions are emulated, not real malware.</p>
     <ol class="steps">
       <li><strong>Windows domain.</strong> A domain controller, a file server, two application servers and three Windows 11 clients.</li>
@@ -144,7 +191,7 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--orange); outline
   </section>
 
   <section aria-labelledby="limits-h">
-    <h2 id="limits-h"><span class="n">07</span><span class="s">//</span><span>What this page does not show</span></h2>
+    <h2 id="limits-h"><span class="n">09</span><span class="s">//</span><span>What this page does not show</span></h2>
     <div class="note">
       <p>This is a pilot run on a development instance with the procedural baseline. It shows how the laboratory produces a premature closure and how it is measured. It does not report the performance of the multi-agent verifier, and the held-out instances have not been run.</p>
     </div>
