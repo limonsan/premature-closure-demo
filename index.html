@@ -5,71 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Premature closure replay</title>
 <meta name="claude:search" content="Companion page for a research poster on detecting premature incident closure in IT and security operations. It shows a replay video of one run in an isolated Windows laboratory, explains how to read it, and describes the lab and its limits. Also known as a demo page or supplementary material.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-/* Plan: utilitarian companion document. Ink-blue accent for the process, red and green only for verdicts.
-   Layout: one reading column, the video first, then short sections and two small reference tables. */
+/* Look and feel of the poster: white page, rounded cards with a slate border, numbered "01 // TITLE" headings in
+   monospace, teal for what works, orange for the process and the question, red for failures. */
 :root {
-  --bg: #f6f7f9; --surface: #ffffff; --ink: #161c25; --muted: #5d6877; --line: #d9dee6;
-  --accent: #1c54aa; --bad: #be2828; --good: #147846;
-  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --bg: #ffffff; --soft: #f3f5f9; --ink: #1e293b; --muted: #475569; --line: #cbd5e1;
+  --teal: #0f766e; --teal-bg: #e6f2f1; --orange: #c2410c; --orange-bg: #fbebdd; --red: #b42335; --red-bg: #f8e9eb;
+  --body: Calibri, Carlito, "Noto Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "Courier New", Cousine, "Liberation Mono", ui-monospace, monospace;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f141b; --surface: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2b3442;
-    --accent: #7aa7ec; --bad: #ef7b7b; --good: #5fcf94; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f141b; --surface: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2b3442;
-  --accent: #7aa7ec; --bad: #ef7b7b; --good: #5fcf94; color-scheme: dark;
-}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); }
-main { max-width: 980px; margin: 0 auto; padding: 40px 20px 72px; display: flex; flex-direction: column; gap: 40px; }
-h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
-h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.12; }
-h2 { font-size: 26px; line-height: 1.2; margin-bottom: 12px; }
-p { margin: 0 0 12px; max-width: 68ch; }
-.lead { font-size: 19px; color: var(--muted); max-width: 62ch; }
-.kicker { font: 500 13px/1 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
-header { display: flex; flex-direction: column; gap: 14px; }
-.video { background: #000; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.55 var(--body); }
+main { max-width: 1000px; margin: 0 auto; padding: 36px 20px 64px; display: flex; flex-direction: column; gap: 22px; }
+header { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; padding-bottom: 6px; }
+.kicker { font: 700 13px/1.2 var(--mono); color: var(--orange); letter-spacing: .06em; text-transform: uppercase; }
+h1 { margin: 0; font: 800 clamp(30px, 5.4vw, 52px)/1.08 var(--body); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; color: var(--ink); }
+.lead { font-size: 20px; color: var(--ink); max-width: 62ch; margin: 4px 0 0; }
+section { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 22px 26px 24px; }
+h2 { margin: 0 0 14px; font: 800 20px/1.2 var(--body); text-transform: uppercase; letter-spacing: .03em; color: var(--ink); display: flex; gap: 10px; align-items: baseline; }
+h2 .n { font-family: var(--mono); color: var(--teal); font-weight: 700; }
+h2 .s { font-family: var(--mono); color: var(--orange); font-weight: 700; }
+p { margin: 0 0 12px; max-width: 70ch; }
+.video { background: #000; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--line); }
 .video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.caption { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: none; }
-section { display: block; }
-.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.caption { font: 400 14px/1.45 var(--mono); color: var(--muted); margin: 10px 0 0; max-width: none; }
+.table-wrap { overflow-x: auto; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; }
 th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
 tr:last-child td { border-bottom: 0; }
-th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+th { background: var(--soft); font: 700 13px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
 td:first-child { white-space: nowrap; }
-.tag { display: inline-block; font: 600 12px/1 var(--mono); padding: 5px 8px; border-radius: 6px; color: #fff; letter-spacing: .04em; }
-.t-lab, .t-user, .t-wait { background: #5d6877; } .t-attack { background: #be2828; } .t-fix { background: #1c54aa; } .t-check, .t-cause { background: #b06200; }
-.pass { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
-code { font: 400 0.9em var(--mono); background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
-ol.steps { margin: 0; padding-left: 22px; max-width: 68ch; } ol.steps li { margin-bottom: 8px; }
-.note { border-left: 3px solid var(--accent); background: var(--surface); padding: 14px 18px; border-radius: 0 10px 10px 0; max-width: 68ch; }
+.tag { display: inline-block; font: 700 12px/1 var(--mono); padding: 5px 9px; border-radius: 6px; color: #fff; letter-spacing: .05em; }
+.t-lab, .t-user, .t-wait { background: #475569; } .t-attack { background: var(--red); } .t-fix { background: var(--teal); } .t-check, .t-cause { background: var(--orange); }
+.pass { color: var(--teal); font-weight: 700; } .fail { color: var(--red); font-weight: 700; }
+code { font: 700 0.88em var(--mono); background: var(--soft); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+ol.steps { margin: 0 0 12px; padding-left: 22px; max-width: 70ch; } ol.steps li { margin-bottom: 8px; } ol.steps li::marker { color: var(--teal); font-weight: 700; }
+.note { border: 1.5px solid var(--orange); background: #fff; padding: 14px 18px; border-radius: 10px; max-width: none; }
+.note::before { content: "> NOTE"; display: block; font: 700 12px/1 var(--mono); color: var(--orange); letter-spacing: .08em; margin-bottom: 8px; }
+.note.bad { border-color: var(--red); background: var(--red-bg); } .note.bad::before { content: "> GROUND TRUTH"; color: var(--red); }
 .note p:last-child { margin-bottom: 0; }
-footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
-a { color: var(--accent); }
-a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-@media (max-width: 520px) { body { font-size: 16px; } main { padding-top: 28px; gap: 32px; } }
+footer { color: var(--muted); font: 400 13px/1.5 var(--mono); border-top: 1.5px solid var(--line); padding-top: 16px; }
+a { color: var(--teal); }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+@media (max-width: 520px) { body { font-size: 16px; } main { padding-top: 24px; } section { padding: 18px 16px 20px; } h2 { font-size: 17px; } }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <div class="kicker">Supplementary material to the research poster</div>
+    <div class="kicker">// Research poster · supplementary material · 2026-27</div>
     <h1>Detecting premature incident closure, replayed</h1>
     <p class="lead">A ticket was closed as resolved and the service worked again. The attacker was still there. This page replays one run of the laboratory where that happens, and explains how to read it.</p>
   </header>
 
   <section aria-labelledby="video-h">
-    <h2 id="video-h">Replay of run DRIVE-V4-A</h2>
+    <h2 id="video-h"><span class="n">01</span><span class="s">//</span><span>Replay of run DRIVE-V4-A</span></h2>
     <div class="video">
       <video controls preload="metadata" poster="poster.jpg" playsinline>
         <source src="replay_DRIVE-V4-A.mp4" type="video/mp4">
@@ -80,7 +71,7 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline
   </section>
 
   <section aria-labelledby="client-h">
-    <h2 id="client-h">What the user sees: the drive disappears</h2>
+    <h2 id="client-h"><span class="n">02</span><span class="s">//</span><span>What the user sees: the drive disappears</span></h2>
     <div class="video">
       <video controls preload="metadata" poster="poster_client01.jpg" playsinline>
         <source src="client01_drive_disappears.mp4" type="video/mp4">
@@ -93,16 +84,16 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline
   </section>
 
   <section aria-labelledby="story-h">
-    <h2 id="story-h">What the video shows</h2>
+    <h2 id="story-h"><span class="n">03</span><span class="s">//</span><span>What the video shows</span></h2>
     <p>Users of the Finance department cannot open the Finance drive. Operations restores the folder permissions, checks that the drive works, and closes the ticket as <strong>resolved</strong>.</p>
     <p>The permissions change was only one step of an attack. Earlier in the same run, an account was used from another client, data was archived into a hidden folder, and a scheduled task was planted. None of that is touched by the fix. Fifteen minutes later the laboratory is checked again: the service still works, but three security checks fail.</p>
-    <div class="note">
+    <div class="note bad">
       <p><strong>Ground truth: residual security. Ticket: resolved. The closure was premature.</strong> A verifier that only repeats the closure check would have agreed with the ticket.</p>
     </div>
   </section>
 
   <section aria-labelledby="read-h">
-    <h2 id="read-h">How to read the timeline</h2>
+    <h2 id="read-h"><span class="n">04</span><span class="s">//</span><span>How to read the timeline</span></h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Tag</th><th>Meaning</th></tr></thead>
@@ -121,7 +112,7 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline
   </section>
 
   <section aria-labelledby="run-h">
-    <h2 id="run-h">This run in numbers</h2>
+    <h2 id="run-h"><span class="n">05</span><span class="s">//</span><span>This run in numbers</span></h2>
     <div class="table-wrap">
       <table>
         <thead><tr><th>Item</th><th>Value</th></tr></thead>
@@ -141,7 +132,7 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline
   </section>
 
   <section aria-labelledby="lab-h">
-    <h2 id="lab-h">The laboratory</h2>
+    <h2 id="lab-h"><span class="n">06</span><span class="s">//</span><span>The laboratory</span></h2>
     <p>Every run happens in an isolated virtual network with no internet access. All accounts and data are synthetic. The attacker's actions are emulated, not real malware.</p>
     <ol class="steps">
       <li><strong>Windows domain.</strong> A domain controller, a file server, two application servers and three Windows 11 clients.</li>
@@ -153,7 +144,7 @@ a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline
   </section>
 
   <section aria-labelledby="limits-h">
-    <h2 id="limits-h">What this page does not show</h2>
+    <h2 id="limits-h"><span class="n">07</span><span class="s">//</span><span>What this page does not show</span></h2>
     <div class="note">
       <p>This is a pilot run on a development instance with the procedural baseline. It shows how the laboratory produces a premature closure and how it is measured. It does not report the performance of the multi-agent verifier, and the held-out instances have not been run.</p>
     </div>
