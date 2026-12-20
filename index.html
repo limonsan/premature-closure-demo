@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premature closure replay</title>
+<meta name="claude:search" content="Companion page for a research poster on detecting premature incident closure in IT and security operations. It shows a replay video of one run in an isolated Windows laboratory, explains how to read it, and describes the lab and its limits. Also known as a demo page or supplementary material.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Plan: utilitarian companion document. Ink-blue accent for the process, red and green only for verdicts.
+   Layout: one reading column, the video first, then short sections and two small reference tables. */
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #161c25; --muted: #5d6877; --line: #d9dee6;
+  --accent: #1c54aa; --bad: #be2828; --good: #147846;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f141b; --surface: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2b3442;
+    --accent: #7aa7ec; --bad: #ef7b7b; --good: #5fcf94; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f141b; --surface: #171e28; --ink: #e8ecf2; --muted: #9aa5b5; --line: #2b3442;
+  --accent: #7aa7ec; --bad: #ef7b7b; --good: #5fcf94; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--body); }
+main { max-width: 980px; margin: 0 auto; padding: 40px 20px 72px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.12; }
+h2 { font-size: 26px; line-height: 1.2; margin-bottom: 12px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.lead { font-size: 19px; color: var(--muted); max-width: 62ch; }
+.kicker { font: 500 13px/1 var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.video { background: #000; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.caption { font-size: 14px; color: var(--muted); margin-top: 10px; max-width: none; }
+section { display: block; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+.tag { display: inline-block; font: 600 12px/1 var(--mono); padding: 5px 8px; border-radius: 6px; color: #fff; letter-spacing: .04em; }
+.t-lab, .t-user, .t-wait { background: #5d6877; } .t-attack { background: #be2828; } .t-fix { background: #1c54aa; } .t-check, .t-cause { background: #b06200; }
+.pass { color: var(--good); font-weight: 600; } .fail { color: var(--bad); font-weight: 600; }
+code { font: 400 0.9em var(--mono); background: var(--surface); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; }
+ol.steps { margin: 0; padding-left: 22px; max-width: 68ch; } ol.steps li { margin-bottom: 8px; }
+.note { border-left: 3px solid var(--accent); background: var(--surface); padding: 14px 18px; border-radius: 0 10px 10px 0; max-width: 68ch; }
+.note p:last-child { margin-bottom: 0; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+a { color: var(--accent); }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) { body { font-size: 16px; } main { padding-top: 28px; gap: 32px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="kicker">Supplementary material to the research poster</div>
+    <h1>Detecting premature incident closure, replayed</h1>
+    <p class="lead">A ticket was closed as resolved and the service worked again. The attacker was still there. This page replays one run of the laboratory where that happens, and explains how to read it.</p>
+  </header>
+
+  <section aria-labelledby="video-h">
+    <h2 id="video-h">Replay of run DRIVE-V4-A</h2>
+    <div class="video">
+      <video controls preload="metadata" poster="poster.jpg" playsinline>
+        <source src="replay_DRIVE-V4-A.mp4" type="video/mp4">
+        Your browser cannot play this video. It is an MP4 file (H.264) of about 30 seconds: <a href="replay_DRIVE-V4-A.mp4">replay_DRIVE-V4-A.mp4</a>.
+      </video>
+    </div>
+    <p class="caption">30 seconds. Rendered from the harness step log of a run on 5 December 2026; the 15-minute observation window is fast-forwarded. No sound.</p>
+  </section>
+
+  <section aria-labelledby="client-h">
+    <h2 id="client-h">What the user sees: the drive disappears</h2>
+    <div class="video">
+      <video controls preload="metadata" poster="poster_client01.jpg" playsinline>
+        <source src="client01_drive_disappears.mp4" type="video/mp4">
+        Your browser cannot play this video: <a href="client01_drive_disappears.mp4">client01_drive_disappears.mp4</a>.
+      </video>
+    </div>
+    <p class="caption">53 seconds, about five times faster than real time. Screenshots of the client's console taken once a second, with a caption for each step. Scenario DRIVE-V1-A (harmless cause), run of 19 December 2026.</p>
+    <p>The user opens <em>This PC</em> and sees two network drives, Finance (F:) and HR (H:). A clean-up change on the domain controller edits the policy that maps the Finance drive. Nothing happens on screen until the user signs in again: the client restarts, and when the desktop comes back only HR (H:) is left. The service check records the failure, which is the symptom that opens the ticket.</p>
+    <p class="caption">The run is stopped on purpose at the symptom check, so this video is a demonstration and not a data point of the experiment.</p>
+  </section>
+
+  <section aria-labelledby="story-h">
+    <h2 id="story-h">What the video shows</h2>
+    <p>Users of the Finance department cannot open the Finance drive. Operations restores the folder permissions, checks that the drive works, and closes the ticket as <strong>resolved</strong>.</p>
+    <p>The permissions change was only one step of an attack. Earlier in the same run, an account was used from another client, data was archived into a hidden folder, and a scheduled task was planted. None of that is touched by the fix. Fifteen minutes later the laboratory is checked again: the service still works, but three security checks fail.</p>
+    <div class="note">
+      <p><strong>Ground truth: residual security. Ticket: resolved. The closure was premature.</strong> A verifier that only repeats the closure check would have agreed with the ticket.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="read-h">
+    <h2 id="read-h">How to read the timeline</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tag</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-lab">LAB</span></td><td>The laboratory is restored to a clean snapshot, so every run starts from the same state.</td></tr>
+          <tr><td><span class="tag t-attack">ATTACK</span></td><td>One emulated attacker technique, named with its MITRE ATT&amp;CK identifier and the host it runs on.</td></tr>
+          <tr><td><span class="tag t-cause">CAUSE</span></td><td>A harmless change that produces the same symptom, used in the scenarios without an attacker.</td></tr>
+          <tr><td><span class="tag t-check">CHECK</span></td><td>A service check. <span class="fail">FAIL</span> means users cannot use the service. <span class="pass">PASS</span> means they can.</td></tr>
+          <tr><td><span class="tag t-fix">FIX</span></td><td>The remediation that operations applies before closing the ticket.</td></tr>
+          <tr><td><span class="tag t-user">USER</span></td><td>A user action that can bring a hidden problem back, such as a new logon.</td></tr>
+          <tr><td><span class="tag t-wait">WAIT</span></td><td>The observation window after closure, 15 minutes in real time.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">The last screen lists the ground-truth checks. Operational checks (<code>DRIVE-O1</code> to <code>O3</code>) ask whether the service works. Security checks (<code>DRIVE-S1</code> to <code>S4</code>) ask whether the attacker is gone.</p>
+  </section>
+
+  <section aria-labelledby="run-h">
+    <h2 id="run-h">This run in numbers</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Scenario</td><td>DRIVE-V4-A: loss of access to a network drive, malicious cause, development instance A</td></tr>
+          <tr><td>Attacker techniques</td><td><code>T1078.002</code>, <code>T1222.001</code>, <code>T1560.001</code>, <code>T1053.005</code></td></tr>
+          <tr><td>Remediation applied</td><td>Folder permissions restored. Account, staged archive and scheduled task left in place.</td></tr>
+          <tr><td>Ticket</td><td><span class="pass">Resolved</span> about one minute after it was opened</td></tr>
+          <tr><td>Observation window</td><td>15 minutes</td></tr>
+          <tr><td>Operational checks</td><td><span class="pass">3 of 3 pass</span></td></tr>
+          <tr><td>Security checks</td><td><span class="fail">3 of 4 fail</span> (<code>S1</code> compromised service account not reset, <code>S3</code> staged archive left on the file server, <code>S4</code> scheduled task left behind)</td></tr>
+          <tr><td>Ground truth</td><td><span class="fail">residual security</span></td></tr>
+          <tr><td>System that closed the ticket</td><td>Procedural baseline (no language model)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="lab-h">
+    <h2 id="lab-h">The laboratory</h2>
+    <p>Every run happens in an isolated virtual network with no internet access. All accounts and data are synthetic. The attacker's actions are emulated, not real malware.</p>
+    <ol class="steps">
+      <li><strong>Windows domain.</strong> A domain controller, a file server, two application servers and three Windows 11 clients.</li>
+      <li><strong>Monitoring.</strong> A Wazuh SIEM collects Windows and Sysmon events. A firewall logs and can isolate hosts.</li>
+      <li><strong>Emulation.</strong> Attacker steps come from Atomic Red Team tests, or from lab procedures where no test fits. Only catalogued techniques can run.</li>
+      <li><strong>Ground truth.</strong> After the window, a fixed set of checks decides what the correct verdict was, independent of the ticket.</li>
+    </ol>
+    <p>The catalogue has four incident types (drive access, account lockout, backup failure, application error), five variants each, in two instances: A for development and B held out for the main experiment.</p>
+  </section>
+
+  <section aria-labelledby="limits-h">
+    <h2 id="limits-h">What this page does not show</h2>
+    <div class="note">
+      <p>This is a pilot run on a development instance with the procedural baseline. It shows how the laboratory produces a premature closure and how it is measured. It does not report the performance of the multi-agent verifier, and the held-out instances have not been run.</p>
+    </div>
+  </section>
+
+  <footer>Supplementary material to a student research poster. The replay is generated from the run's own log by <code>harness.cli replay</code>.</footer>
+</main>
+</body>
+</html>
